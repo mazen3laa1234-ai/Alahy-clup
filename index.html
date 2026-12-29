@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>أعظم نادي في الكون</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+    }
+
+    body {
+      background-color: #0b0b0b;
+      color: #d4af37;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: linear-gradient(160deg, #380909 0%, #151515 75%, #0b0b0b 100%);
+      padding: 24px 16px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+      text-align: center;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    header h1 {
+      font-size: 1.55rem;
+      color: #f0cf6b;
+      text-align: center;
+    }
+
+    .club-crest {
+      width: 54px;
+      height: 54px;
+      object-fit: contain;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 4px;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      flex-shrink: 0;
+    }
+
+    main {
+      flex: 1;
+      padding: 26px 16px;
+      max-width: 650px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .start-screen {
+      text-align: center;
+      padding: 36px 12px;
+    }
+
+    .start-hint {
+      color: #c9a959;
+      margin-bottom: 24px;
+      font-size: 1rem;
+    }
+
+    @keyframes pulseGesture {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(168, 18, 18, 0.8);
+      }
+      50% {
+        transform: scale(1.07);
+        box-shadow: 0 0 0 18px rgba(168, 18, 18, 0);
+      }
+    }
+
+    @keyframes tapHand {
+      0%, 100% {
+        transform: translate(0, 0) scale(1);
+      }
+      50% {
+        transform: translate(-6px, -8px) scale(1.15);
+      }
+    }
+
+    .start-btn-wrap {
+      position: relative;
+      display: inline-block;
+    }
+
+    .start-btn {
+      background: linear-gradient(145deg, #7d0d0d 0%, #3b0404 100%);
+      color: #f7dc84;
+      border: 2px solid #e5c158;
+      border-radius: 999px;
+      padding: 16px 48px;
+      font-size: 1.25rem;
+      font-weight: bold;
+      cursor: pointer;
+      animation: pulseGesture 1.6s infinite ease-in-out;
+    }
+
+    .gesture-pointer {
+      position: absolute;
+      bottom: -10px;
+      left: -14px;
+      font-size: 1.6rem;
+      animation: tapHand 1.2s infinite ease-in-out;
+      pointer-events: none;
+    }
+
+    .hub-screen {
+      display: none;
+    }
+
+    .hub-screen.visible {
+      display: block;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 14px;
+    }
+
+    .small-btn {
+      background: #540a0a;
+      color: #f0cf6b;
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .choices-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .choice-btn {
+      background: linear-gradient(180deg, #290707 0%, #151515 100%);
+      color: #f0cf6b;
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      border-top: 3px solid #6e0d0d;
+      border-radius: 12px;
+      padding: 18px 10px;
+      font-size: 0.96rem;
+      font-weight: bold;
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.35;
+    }
+
+    .choice-btn.full-width {
+      grid-column: span 2;
+      background: linear-gradient(135deg, #3b0909 0%, #171717 100%);
+      border-color: rgba(245, 215, 122, 0.45);
+    }
+
+    .choice-btn.active {
+      background: linear-gradient(180deg, #520b0b 0%, #1f1f1f 100%);
+      border-color: #f5d77a;
+    }
+
+    .panel {
+      display: none;
+      background: linear-gradient(180deg, #1d0606 0%, #121212 100%);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: 14px;
+      padding: 18px 14px;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+      gap: 10px;
+    }
+
+    .panel-title {
+      color: #f5d77a;
+      font-size: 1.12rem;
+    }
+
+    .back-btn {
+      background: #470909;
+      color: #f5d77a;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      border-radius: 8px;
+      padding: 5px 11px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .card-row {
+      background: rgba(255, 255, 255, 0.03);
+      border-right: 3px solid #6e0d0d;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      color: #dec26b;
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .card-row strong {
+      color: #f5d77a;
+    }
+
+    /* كارت اللاعب مع زرار إضافة صورة من الجهاز */
+    .player-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border-right: 3px solid #6e0d0d;
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 9px;
+    }
+
+    .player-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .player-photo-wrap {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 1px solid rgba(212, 175, 55, 0.55);
+      background: #240707;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 0.85rem;
+      font-weight: bold;
+      color: #f5d77a;
+    }
+
+    .player-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .player-info {
+      color: #dec26b;
+      font-size: 0.94rem;
+    }
+
+    .player-info strong {
+      color: #f5d77a;
+    }
+
+    .add-photo-btn {
+      background: #540a0a;
+      color: #f5d77a;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* كارت اللحظات الخمس بصورة التتويج وزرار الإضافة */
+    .moment-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-top: 3px solid #7a1212;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .moment-img-wrap {
+      position: relative;
+      width: 100%;
+      height: 185px;
+      background: linear-gradient(135deg, #2b0707 0%, #141414 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #c9a959;
+      font-size: 0.88rem;
+      text-align: center;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+      padding: 12px;
+    }
+
+    .moment-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .moment-upload-btn {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      background: rgba(66, 8, 8, 0.92);
+      color: #f7df8b;
+      border: 1px solid rgba(245, 215, 122, 0.75);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    }
+
+    .moment-body {
+      padding: 12px 14px;
+    }
+
+    .moment-body h3 {
+      color: #f5d77a;
+      font-size: 1rem;
+      margin-bottom: 6px;
+    }
+
+    .moment-body p {
+      color: #dec26b;
+      font-size: 0.88rem;
+      line-height: 1.6;
+    }
+
+    .q-box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(212, 175, 55, 0.16);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .q-title {
+      color: #f5d77a;
+      font-weight: bold;
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+    }
+
+    .opt-btn {
+      display: block;
+      width: 100%;
+      text-align: right;
+      background: #171717;
+      color: #d4af37;
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: 8px;
+      padding: 9px 11px;
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .opt-btn.picked {
+      background: #470d0d;
+      border-color: #f5d77a;
+      color: #fff2c2;
+    }
+
+    .submit-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #6e0d0d 0%, #380505 100%);
+      color: #f5d77a;
+      border: 1px solid #d4af37;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .score-box {
+      display: none;
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #290707;
+      border: 1px solid #f5d77a;
+      color: #f5d77a;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    footer {
+      background-color: #1c0505;
+      color: #d4af37;
+      text-align: center;
+      padding: 22px 16px;
+      border-top: 2px solid rgba(212, 175, 55, 0.45);
+    }
+
+    footer p {
+      font-size: 0.95rem;
+      line-height: 1.7;
+    }
+
+    footer .legend {
+      color: #f5d77a;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-top">
+      <h1>أعظم نادي في الكون</h1>
+      <img class="club-crest" src="https://upload.wikimedia.org/wikipedia/ar/8/8a/%D8%B4%D8%B9%D8%A7%D8%B1_%D8%A7%D9%84%D9%86%D8%A7%D8%AF%D9%8A_%D8%A7%D9%84%D8%A3%D9%87%D9%84%D9%8A_%D8%A7%D9%84%D9%85%D8%B5%D8%B1%D9%8A.png" alt="شعار النادي الأهلي">
+    </div>
+  </header>
+
+  <main>
+    <!-- مدخل ملفات مخفي لاختيار أي صورة من الهاتف -->
+    <input type="file" id="devicePhotoInput" accept="image/*" style="display:none;">
+
+    <div id="startScreen" class="start-screen">
+      <p class="start-hint">اضغط على زر البداية لفتح أقسام النادي الأهلي</p>
+      <div class="start-btn-wrap">
+        <button type="button" class="start-btn" onclick="startExperience()">البداية</button>
+        <span class="gesture-pointer" aria-hidden="true">👆</span>
+      </div>
+    </div>
+
+    <div id="hubScreen" class="hub-screen">
+      <div class="top-bar">
+        <button type="button" class="small-btn" onclick="backToStart()">رجوع للبداية</button>
+      </div>
+
+      <div id="choicesGrid" class="choices-grid">
+        <button type="button" class="choice-btn" onclick="showPanel('trophiesPanel', this)">جميع بطولات الأهلي</button>
+        <button type="button" class="choice-btn" onclick="showPanel('playersPanel', this)">أعظم من لعب في الأهلي</button>
+        <button type="button" class="choice-btn" onclick="showPanel('winsPanel', this)">أكبر ١٠ نتايج للاهلي فوز</button>
+        <button type="button" class="choice-btn" onclick="showPanel('quizPanel', this)">كويز من ١٠ أسئلة</button>
+        <button type="button" class="choice-btn full-width" onclick="showPanel('momentsPanel', this)">أحسن ٥ لحظات في تاريخ جمهور الأهلي</button>
+      </div>
+
+      <section id="trophiesPanel" class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">جميع بطولات الأهلي</h2>
+          <button type="button" class="back-btn" onclick="backToChoices()">رجوع</button>
+        </div>
+        <div id="trophiesList"></div>
+      </section>
+
+      <section id="playersPanel" class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">أعظم من لعب في الأهلي</h2>
+          <button type="button" class="back-btn" onclick="backToChoices()">رجوع</button>
+        </div>
+        <div id="playersList"></div>
+      </section>
+
+      <section id="winsPanel" class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">أكبر ١٠ نتايج للاهلي فوز</h2>
+          <button type="button" class="back-btn" onclick="backToChoices()">رجوع</button>
+        </div>
+        <div id="winsList"></div>
+      </section>
+
+      <section id="quizPanel" class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">كويز من ١٠ أسئلة عن النادي الأهلي</h2>
+          <button type="button" class="back-btn" onclick="backToChoices()">رجوع</button>
+        </div>
+        <div id="quizContainer"></div>
+        <button type="button" class="submit-btn" onclick="gradeQuiz()">إظهار النتيجة</button>
+        <div id="scoreBox" class="score-box"></div>
+      </section>
+
+      <section id="momentsPanel" class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">أحسن ٥ لحظات في تاريخ جمهور الأهلي</h2>
+          <button type="button" class="back-btn" onclick="backToChoices()">رجوع</button>
+        </div>
+        <div id="momentsList"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p>شكر خاص للأسطورة <span class="legend">محمد أبو تريكة</span> على كل لحظة فرحة وبطولة وأخلاق ستظل خالدة في تاريخ النادي الأهلي.</p>
+  </footer>
+
+  <script>
+    const trophies = [
+      { name: "الدوري المصري الممتاز", count: "44+ بطولة" },
+      { name: "دوري أبطال أفريقيا", count: "12+ بطولة" },
+      { name: "كأس مصر", count: "39+ بطولة" },
+      { name: "كأس السوبر المصري", count: "15+ بطولة" },
+      { name: "كأس السوبر الأفريقي", count: "8+ بطولات" },
+      { name: "كأس الكؤوس الأفريقية", count: "4 بطولات" },
+      { name: "كأس الكونفدرالية الأفريقية", count: "بطولة واحدة" },
+      { name: "كأس الأفروآسيوية", count: "بطولة واحدة" },
+      { name: "البطولة العربية للأندية", count: "4 بطولات" },
+      { name: "كأس العالم للأندية (برونزية)", count: "4 مرات" },
+      { name: "بطولة منطقة القاهرة / السلطاني", count: "سجل تاريخي مبكر" }
+    ];
+
+    const topPlayers = [
+      "محمود الخطيب", "محمد أبو تريكة", "علي معلول", "مختار التتش", "حسام حسن",
+      "عماد متعب", "وائل جمعة", "إكرامي الشحات", "ثابت البطل", "مصطفى عبده",
+      "طاهر أبو زيد", "ربيع ياسين", "محمد بركات", "وليد سليمان", "حسام غالي",
+      "أحمد فتحي", "سيد عبد الحفيظ", "هادي خشبة", "محمد شوقي", "إسلام الشاطر",
+      "شادي محمد", "محمد عبد الوهاب", "أحمد شوبير", "محمد الشناوي", "مؤمن زكريا",
+      "علاء ميهوب", "مجدي عبد الغني", "خالد بيبو", "أحمد بلال", "أسامة حسني",
+      "محمد جودة", "إبراهيم حسن", "ياسر ريان", "هشام حنفي", "عادل عبد الرحمن",
+      "محمد عمارة", "سعيد عبد العزيز", "أحمد السيد", "عماد النحاس", "وائل رياض",
+      "محمد فضل", "أحمد حسن", "عبد الله السعيد", "رمضان صبحي", "مروان محسن",
+      "حسين الشحات", "أفشة (محمد مجدي)", "أليو ديانج", "حمدي فتحي", "أيمن أشرف",
+      "ياسر إبراهيم", "محمد هاني", "كريم فؤاد", "إمام عاشور", "وسام أبو علي",
+      "بيرسي تاو", "جونيور أجايي", "وليد أزارو", "أنتوني موديست", "مروان عطية",
+      "محمود كهربا", "صالح جمعة", "عمرو السولية", "سعد سمير", "شريف إكرامي",
+      "أحمد عادل عبد المنعم", "محمد أبو العلا", "ميمي الشربيني", "رفعت الفناجيلي", "صالح سليم",
+      "طارق سليم", "عبد العزيز عبد الشافي", "محمد رمضان", "أحمد كشري", "أيمن شوقي",
+      "فكري الصغير", "تامر بنتاج", "هاني رمزي", "معتز إينو", "أحمد صديق",
+      "سيد معوض", "أحمد شديد قناوي", "محمود سمير", "شهاب الدين أحمد", "رامي ربيعة",
+      "كريم نيدفيد", "أكرم توفيق", "طاهر محمد طاهر", "صلاح محسن", "أحمد عبد القادر",
+      "مصطفى شوبير", "عمر كمال", "خالد عبد الفتاح", "يحيى عطية الله", "أشرف داري",
+      "محمد مجدي قفشة", "حسام عاشور", "أسامة عرابي", "عادل هيكل", "مروان داود"
+    ].slice(0, 100);
+
+    const bestMoments = [
+      {
+        title: "1. القاضية ممكن — هدف قفشة (نهائي القرن 2020)",
+        desc: "التسديدة التاريخية لمحمد مجدي قفشة في الدقيقة 85:50 أمام الزمالك والتي أهدت الأهلي النجمة التاسعة في دوري أبطال أفريقيا."
+      },
+      {
+        title: "2. قذيفة أبو تريكة في الصفاقسي (نهائي 2006)",
+        desc: "هدف قاتل في الوقت بدل الضائع في تونس منح الأهلي اللقب الأفريقي الخامس في ليلة لا تُنسى."
+      },
+      {
+        title: "3. رأسية عماد متعب القاتلة (الكونفدرالية 2014)",
+        desc: "الهدف القاتل في الدقيقة 96 أمام سيوي سبورت ليحقق الأهلي أول لقب كونفدرالية في تاريخ الكرة المصرية."
+      },
+      {
+        title: "4. الفوز التاريخي 6-1 على الزمالك (2002)",
+        desc: "أشهر نتيجة في تاريخ القمة المصرية ورباعية خالد بيبو الخالدة في ذاكرة جماهير الأهلي."
+      },
+      {
+        title: "5. التتويج بدوري أبطال أفريقيا الـ 11 والـ 12",
+        desc: "فرحة العودة لمنصة التتويج أمام الوداد في كازابلانكا ثم الحفاظ على اللقب أمام الترجي في القاهرة."
+      }
+    ];
+
+    const bigWins = [
+      { match: "الأهلي × الترسانة (الدوري)", score: "8 - 0" },
+      { match: "الأهلي × المصري (الدوري)", score: "8 - 1" },
+      { match: "الأهلي × الأوليمبي (الدوري)", score: "8 - 0" },
+      { match: "الأهلي × سكة الحديد (الدوري)", score: "8 - 0" },
+      { match: "الأهلي × الإسماعيلي (الدوري)", score: "8 - 0" },
+      { match: "الأهلي × الزمالك (الدوري)", score: "6 - 1" },
+      { match: "الأهلي × النجم الساحلي (دوري أبطال أفريقيا)", score: "6 - 2" },
+      { match: "الأهلي × نتائج قارية عريضة", score: "6 - 0" },
+      { match: "الأهلي × انتصارات أفريقية كبيرة", score: "5 - 0" },
+      { match: "الأهلي × انتصارات مونديال الأندية", score: "انتصارات تاريخية" }
+    ];
+
+    const quizQuestions = [
+      { q: "1. في أي عام تأسس النادي الأهلي؟", opts: ["1907", "1911", "1923"], ans: 0 },
+      { q: "2. من هو الملقب بـ 'الماجيكو'؟", opts: ["محمد أبو تريكة", "وليد سليمان", "أحمد فتحي"], ans: 0 },
+      { q: "3. كم مرة فاز الأهلي بدوري أبطال أفريقيا تقريباً؟", opts: ["6 مرات", "12+ مرة", "3 مرات"], ans: 1 },
+      { q: "4. ما لقب محمود الخطيب؟", opts: ["الصخرة", "بيبو", "البلدوزر"], ans: 1 },
+      { q: "5. من هو 'الميسترو' التاريخي للنادي الأهلي؟", opts: ["صالح سليم", "إكرامي", "ثابت البطل"], ans: 0 },
+      { q: "6. كم برونزية حققها الأهلي في كأس العالم للأندية؟", opts: ["2", "4", "1"], ans: 1 },
+      { q: "7. ما لون القميص الأساسي للنادي الأهلي؟", opts: ["الأحمر", "الأزرق", "الأخضر"], ans: 0 },
+      { q: "8. من صاحب هدف الفوز في نهائي أفريقيا 2006؟", opts: ["محمد أبو تريكة", "عماد متعب", "حسام حسن"], ans: 0 },
+      { q: "9. في أي قارة يقع النادي الأهلي؟", opts: ["آسيا", "أوروبا", "أفريقيا"], ans: 2 },
+      { q: "10. أي لقب يُطلق على الأهلي في قارة أفريقيا؟", opts: ["نادي القرن الأفريقي", "بطل الكؤوس فقط", "نادي الصحراء"], ans: 0 }
+    ];
+
+    let activePhotoTarget = null;
+    const fileInput = document.getElementById("devicePhotoInput");
+
+    function getSavedPhoto(key) {
+      try {
+        return localStorage.getItem(key);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function savePhoto(key, dataUrl) {
+      try {
+        localStorage.setItem(key, dataUrl);
+      } catch (e) {
+        alert("حجم الصورة كبير قليلاً للحفظ الدائم، لكن ستظهر الآن داخل الصفحة.");
+      }
+    }
+
+    function triggerPhotoPicker(key) {
+      activePhotoTarget = key;
+      fileInput.value = "";
+      fileInput.click();
+    }
+
+    fileInput.addEventListener("change", function () {
+      const file = this.files && this.files[0];
+      if (!file || !activePhotoTarget) return;
+
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const dataUrl = ev.target.result;
+        savePhoto(activePhotoTarget, dataUrl);
+        renderPlayers();
+        renderMoments();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("trophiesList").innerHTML = trophies
+      .map(t => `<div class="card-row"><strong>${t.name}</strong> — ${t.count}</div>`)
+      .join("");
+
+    function renderPlayers() {
+      document.getElementById("playersList").innerHTML = topPlayers
+        .map((p, idx) => {
+          const num = idx + 1;
+          const key = `ahly_player_photo_${num}`;
+          const saved = getSavedPhoto(key);
+          const avatarHtml = saved
+            ? `<img class="player-photo" src="${saved}" alt="${p}">`
+            : `#${num}`;
+
+          return `
+            <div class="player-card">
+              <div class="player-left">
+                <div class="player-photo-wrap">${avatarHtml}</div>
+                <div class="player-info"><strong>${num}.</strong> ${p}</div>
+              </div>
+              <button type="button" class="add-photo-btn" onclick="triggerPhotoPicker('${key}')">إضافة صورة</button>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function renderMoments() {
+      document.getElementById("momentsList").innerHTML = bestMoments
+        .map((m, idx) => {
+          const key = `ahly_moment_photo_${idx + 1}`;
+          const saved = getSavedPhoto(key);
+          const imgHtml = saved
+            ? `<img class="moment-img" src="${saved}" alt="${m.title}">`
+            : `<span>لم تُضف صورة للتتويج بعد</span>`;
+
+          return `
+            <div class="moment-card">
+              <div class="moment-img-wrap">
+                ${imgHtml}
+                <button type="button" class="moment-upload-btn" onclick="triggerPhotoPicker('${key}')">+ إضافة صورة من الجهاز</button>
+              </div>
+              <div class="moment-body">
+                <h3>${m.title}</h3>
+                <p>${m.desc}</p>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    renderPlayers();
+    renderMoments();
+
+    document.getElementById("winsList").innerHTML = bigWins
+      .map((w, idx) => `<div class="card-row"><strong>${idx + 1}. ${w.match}:</strong> ${w.score}</div>`)
+      .join("");
+
+    const selected = {};
+    document.getElementById("quizContainer").innerHTML = quizQuestions
+      .map((item, qIdx) => {
+        const buttons = item.opts
+          .map((opt, oIdx) => `<button type="button" class="opt-btn" onclick="pickOpt(this, ${qIdx}, ${oIdx})">${opt}</button>`)
+          .join("");
+        return `<div class="q-box"><div class="q-title">${item.q}</div>${buttons}</div>`;
+      })
+      .join("");
+
+    function startExperience() {
+      document.getElementById("startScreen").style.display = "none";
+      document.getElementById("hubScreen").classList.add("visible");
+      backToChoices();
+    }
+
+    function backToStart() {
+      document.getElementById("hubScreen").classList.remove("visible");
+      document.getElementById("startScreen").style.display = "block";
+    }
+
+    function showPanel(panelId, btn) {
+      document.getElementById("choicesGrid").style.display = "none";
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".choice-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(panelId).classList.add("active");
+      if (btn) btn.classList.add("active");
+    }
+
+    function backToChoices() {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".choice-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("choicesGrid").style.display = "grid";
+    }
+
+    function pickOpt(btn, qIdx, oIdx) {
+      const parent = btn.parentElement;
+      parent.querySelectorAll(".opt-btn").forEach(b => b.classList.remove("picked"));
+      btn.classList.add("picked");
+      selected[qIdx] = oIdx;
+    }
+
+    function gradeQuiz() {
+      let score = 0;
+      quizQuestions.forEach((item, idx) => {
+        if (selected[idx] === item.ans) score++;
+      });
+      const box = document.getElementById("scoreBox");
+      box.style.display = "block";
+      box.textContent = `نتيجتك في الكويز: ${score} من 10`;
+    }
+  </script>
+</body>
+</html>
